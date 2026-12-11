@@ -1,0 +1,1 @@
+CREATE TABLE recovery(ticket bytea PRIMARY KEY,user_id int NOT NULL REFERENCES users,otp bytea NOT NULL,expires_at timestamptz NOT NULL);

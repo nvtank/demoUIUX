@@ -1,0 +1,7 @@
+**/node_modules
+**/dist
+.local
+dataset
+apps/mobile
+.env
+.git

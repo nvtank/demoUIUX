@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "EcoLoop",
+    "slug": "ecoloop",
+    "version": "1.0.0",
+    "scheme": "ecoloop",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Chọn ảnh minh chứng thu gom hoặc ảnh hồ sơ."
+        }
+      ]
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "vn.ecoloop.mobile",
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "Kết nối máy chủ EcoLoop trong mạng nội bộ."
+      }
+    },
+    "android": {
+      "package": "vn.ecoloop.mobile"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    }
+  }
+}

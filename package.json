@@ -1,0 +1,19 @@
+{
+  "name": "ecoloop",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "start": "npm start -w @ecoloop/mobile",
+    "web": "npm run web -w @ecoloop/mobile",
+    "api": "npm start -w @ecoloop/api",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "node --test tests/*.test.mjs",
+    "pretest": "npm run build -w @ecoloop/api"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.4.3",
+    "@electric-sql/pglite-socket": "0.1.3"
+  }
+}
