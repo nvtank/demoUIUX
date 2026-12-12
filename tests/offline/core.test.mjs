@@ -23,3 +23,15 @@ test('API spec declares parameters and bearer or cookie on protected paths',()=>
     if(!path.startsWith('/api/auth/')&&path!=='/health') assert.ok(op.security.length);
   }
 });
+import {guides,stepsFor,placement,guideKey} from '../../apps/mobile/features/household/guides.ts';
+test('all 27 steps are unique, contextual and scoped by account',()=>{
+ assert.equal(new Set(guides.map(g=>g.id)).size,27);
+ assert.deepEqual(stepsFor('008').map(g=>g.id),['G01','G02','G03','G27']);
+ assert.deepEqual(stepsFor('012').map(g=>g.id),['G04','G09']);
+ assert.notEqual(guideKey(1),guideKey(2));
+});
+test('tooltip switches sides and respects system insets',()=>{
+ assert.equal(placement(180,178,884,230,44,24),374);
+ assert.ok(placement(770,80,884,230,44,24)+230<770);
+ assert.ok(placement(90,155,360,230,20,20)>=32);
+});

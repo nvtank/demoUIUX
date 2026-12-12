@@ -25,7 +25,7 @@ operations.post('/admin/stations/:id/readings',async(req,res)=>{
   const p=z.object({fill_level:z.number().int().min(0).max(100),battery:z.number().int().min(0).max(100),temperature:z.number().min(-30).max(90)}).parse(req.body);
   res.status(201).json(await tx(async c=>{
     const values=[station,p.fill_level,p.battery,p.temperature];
-    const changed=await c.query('UPDATE stations SET fill_level=$2,battery=$3,temperature=$4 WHERE id=$1 RETURNING *',values);
+    const changed=await c.query('UPDATE stations SET fill_level=$2,battery=$3,temperature=$4,updated_at=now() WHERE id=$1 RETURNING *',values);
     if(!changed.rowCount) fail(404,'Điểm thu không tồn tại');
     await c.query('INSERT INTO iot_devices(station_id) VALUES($1) ON CONFLICT DO NOTHING',[station]);
     await c.query('INSERT INTO iot_readings(device_id,fill_level,battery,temperature) SELECT id,$2,$3,$4 FROM iot_devices WHERE station_id=$1',values);

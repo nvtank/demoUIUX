@@ -3,11 +3,12 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { ChevronRight, Leaf, MapPin } from 'lucide-react-native';
 
-export const colors = { ink:'#102D26', muted:'#526C62', green:'#087A55', mint:'#E5F5EA', line:'#DCE9E1', white:'#FFFFFF' };
+import {palette as p,type} from '../design-system/figma';
+export const colors = {ink:p.ink,muted:p.body,green:p.action,mint:p.mint,line:p.line,white:p.paper};
 export const s = StyleSheet.create({
   page:{flex:1,backgroundColor:'#FFFFFF'}, content:{width:'100%',maxWidth:1000,alignSelf:'center',paddingHorizontal:24,paddingTop:20,paddingBottom:110,gap:12},
-  heading:{fontSize:23,fontWeight:'700',color:colors.ink}, eyebrow:{fontSize:10,letterSpacing:.5,fontWeight:'700',color:colors.green}, label:{color:colors.muted,fontSize:12,lineHeight:18},
-  body:{fontSize:15,lineHeight:21,color:colors.ink}, strong:{fontSize:16,color:colors.ink,fontWeight:'700'}, number:{fontSize:25,color:colors.ink,fontWeight:'700'},
+  heading:{...type.Title,color:colors.ink}, eyebrow:{fontSize:10,letterSpacing:.5,fontWeight:'700',color:colors.green}, label:{color:colors.muted,fontSize:12,lineHeight:18},
+  body:{fontSize:15,lineHeight:21,color:colors.ink}, strong:{...type.Action,color:colors.ink}, number:{fontSize:25,color:colors.ink,fontWeight:'700'},
   card:{backgroundColor:'white',borderRadius:18,padding:14,borderColor:colors.line,borderWidth:1,gap:6},
   row:{flexDirection:'row',gap:10,alignItems:'center'}, group:{gap:10}, wrap:{flexDirection:'row',flexWrap:'wrap',gap:8},
   icon:{width:36,height:36,borderRadius:12,backgroundColor:colors.mint,alignItems:'center',justifyContent:'center'},

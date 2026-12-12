@@ -3,13 +3,8 @@ import { Pressable, Text, TextInput, View, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Rect, Circle, Path, Text as Label } from "react-native-svg";
 import { ChevronRight, Leaf, type LucideIcon } from "lucide-react-native";
-export const c = {
-  ink: "#102D26",
-  muted: "#526C62",
-  green: "#087A55",
-  mint: "#E5F5EA",
-  line: "#DCE9E1",
-};
+import {palette as p} from '../../design-system/figma';
+export const c={ink:p.ink,muted:p.body,green:p.action,mint:p.mint,line:p.line};
 export const money = (n: number | string = 0) =>
   Number(n).toLocaleString("vi-VN") + "đ";
 export const when = (d?: string) =>

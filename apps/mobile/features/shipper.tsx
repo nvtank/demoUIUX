@@ -1,3 +1,4 @@
+import {pickPhoto} from '../services/device';
 ﻿import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -11,7 +12,7 @@ import {
   View,
 } from "react-native";
 import { BlurView } from "expo-blur";
-import * as Picker from "expo-image-picker";
+
 import {
   ArrowLeft,
   Bell,
@@ -358,19 +359,9 @@ export default function Shipper({
     change: (v: string) => void,
     number = false,
   ) => <Field {...{ label, value, change, number }} />;
-  const pick = async (target: "evidence" | "doc") => {
-    const res = await Picker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      quality: 0.35,
-      base64: true,
-      allowsEditing: true,
-    });
-    if (!res.canceled) {
-      const a = res.assets[0];
-      if (!a?.base64 || a.base64.length > 700000)
-        throw Error("Vui lòng chọn ảnh nhỏ hơn 500 KB.");
-      d.update({ [target]: "data:image/jpeg;base64," + a.base64 });
-    }
+  const pick = async (target: "evidence" | "doc", camera=false) => {
+    const uri=await pickPhoto(camera);
+    if(uri)d.update({[target]:uri});
   };
   const capture = (target: "evidence" | "doc") => (
     <>
@@ -386,6 +377,7 @@ export default function Shipper({
           {note("Chọn ảnh rõ nét để đối soát.")}
         </Box>
       )}
+      {btn("Chụp ảnh", () => act(() => pick(target,true)))}
       {btn("Chọn ảnh từ thiết bị", () => act(() => pick(target)))}
     </>
   );
@@ -425,7 +417,7 @@ export default function Shipper({
         return (
           <>
             {note(
-              "BẢO MẬT THÔNG TIN · Dùng giấy tờ còn hiệu lực, chụp rõ bốn góc.",
+              "BẢO MẬT THÔNG TIN · Bản demo chỉ dùng ảnh giả lập. Đừng tải giấy tờ cá nhân thật.",
             )}
             {fact("Họ tên đối tác", data.me.name || session.name)}
             {row(
@@ -436,7 +428,7 @@ export default function Shipper({
             )}
             {btn(
               "Lưu thông tin xác thực",
-              () => act(() => savePref({ identityImage: d.doc }), "S048"),
+              () => act(() => api("/partner-verification","PUT",{photo:d.doc}), "S048"),
               !d.doc,
             )}
           </>
@@ -532,14 +524,8 @@ export default function Shipper({
           <>
             {ready ? (
               <>
-                {row(
-                  data.me.name || session.name,
-                  "S075",
-                  "Ve Ve · Hồ sơ đối tác",
-                  User,
-                )}
                 <Row
-                  title="Đang sẵn sàng nhận đơn"
+                  title="Đang nhận đơn"
                   sub={(prefs.district || "Hải Châu") + " · GPS mô phỏng"}
                   icon={Truck}
                   press={() =>
@@ -550,6 +536,12 @@ export default function Shipper({
                   }
                 />
                 <MapCard />
+                {row(
+                  "Xem " + available.length + " đơn gần bạn",
+                  "S052",
+                  "Khám phá đơn gần bạn",
+                  MapPin,
+                )}
                 <View style={layout.stat}>
                   <Box>{fact("Đơn hôm nay", String(todayJobs.length))}</Box>
                   <Box>
@@ -567,10 +559,10 @@ export default function Shipper({
                   </Box>
                 </View>
                 {row(
-                  "Radar · " + available.length + " đơn phù hợp",
-                  "S052",
-                  "Khám phá đơn gần bạn",
-                  MapPin,
+                  data.me.name || session.name,
+                  "S075",
+                  "Ve Ve · Hồ sơ đối tác",
+                  User,
                 )}
               </>
             ) : (
