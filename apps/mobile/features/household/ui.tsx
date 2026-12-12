@@ -55,14 +55,15 @@ export function Frame({title,group,back,go,tab,modal,children,busy,error,menu}:{
     {guide.available&&<Pressable accessibilityRole="button" accessibilityLabel="Mở hướng dẫn" style={[s.iconButton,{borderRadius:24}]} onPress={guide.open}><Icon name="help" size={20}/></Pressable>}
     {home&&<Pressable accessibilityLabel="Mở menu" hitSlop={7} onPress={menu}><Icon name="menu" size={20}/></Pressable>}
    </View>
-   <ScrollView ref={scroll} onScroll={e=>{guide.offset.current=e.nativeEvent.contentOffset.y}} scrollEventThrottle={32}
+   <ScrollView ref={scroll} onLayout={guide.updateLayout} onScroll={e=>guide.onScroll(e.nativeEvent.contentOffset.y)}
+    onContentSizeChange={(_width,height)=>guide.onContentSize(height)} scrollEventThrottle={16}
     refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={c.green}/>}
     keyboardShouldPersistTaps="handled" contentContainerStyle={{gap:12,padding:24,paddingTop:6,paddingBottom:tab?108:24}}>
     {busy&&<ActivityIndicator color={c.green}/>}
     {!!error&&<Text accessibilityRole="alert" style={{color:'#9F332C',backgroundColor:'#FFEDEA',borderRadius:12,padding:12}}>{error}</Text>}
     {children}
    </ScrollView>
-   {tab&&<Spot name="G03" style={{position:'absolute',left:15,right:15,bottom:9}}>
+   {tab&&<Spot name="G03" fixed style={{position:'absolute',left:15,right:15,bottom:9}}>
     <BlurView intensity={88} tint="light" style={s.nav} onLayout={e=>setNavWidth(e.nativeEvent.layout.width)}>
      {navWidth>0&&index>=0&&<Animated.View pointerEvents="none" style={[indicator,{position:'absolute',top:10,left:0,width:44,height:36,borderRadius:16,backgroundColor:p.mint}]}/>}
      {tabs.map(([id,label,icon],i)=><Pressable accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{selected:tab===id}} key={id}

@@ -43,6 +43,12 @@
     "web": {
       "bundler": "metro",
       "output": "single"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "77260249-be0d-4f71-befa-81ffee37ac75"
+      }
+    },
+    "owner": "nvtank"
   }
 }

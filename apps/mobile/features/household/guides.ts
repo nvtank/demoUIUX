@@ -24,36 +24,36 @@ export const guides:Step[]=[
   {
     "id": "G04",
     "route": "012",
-    "title": "Mở camera thật nhanh",
-    "body": "Chạm Quét rác ở giữa thanh dưới để đưa vật liệu vào khung hình.",
+    "title": "Đưa vật vào khung",
+    "body": "Đưa một vật thể vào khung. Nếu camera đang tắt, cho phép truy cập hoặc chọn ảnh từ thư viện.",
     "next": "Tiếp tục"
   },
   {
     "id": "G05",
     "route": "026",
     "title": "Đổi điểm lấy quà",
-    "body": "Mở Đổi thưởng để xem ưu đãi phù hợp với số Eco-Coins đang có.",
+    "body": "Xem số Eco-Coins bạn đang có trước khi chọn phần thưởng.",
     "next": "Tiếp tục"
   },
   {
     "id": "G06",
     "route": "034",
     "title": "Tìm thử thách mới",
-    "body": "Vào Cộng đồng để đọc mẹo phân loại, tham gia thử thách và xem bảng xếp hạng.",
+    "body": "Chọn Dành cho bạn, Tin tức hoặc Mẹo hay để lọc nội dung cộng đồng.",
     "next": "Tiếp tục"
   },
   {
     "id": "G07",
     "route": "039",
     "title": "Theo dõi hành trình xanh",
-    "body": "Mở Cá nhân để xem thành tích, quản lý địa chỉ và điều chỉnh thông báo.",
+    "body": "Xem tên và email của hồ sơ đang dùng. Các mục quản lý tài khoản nằm phía dưới.",
     "next": "Tiếp tục"
   },
   {
     "id": "G08",
     "route": "041",
     "title": "Chọn nơi Ve Ve sẽ đến",
-    "body": "Chạm vào địa chỉ để kiểm tra điểm thu gom hoặc chọn nơi khác.",
+    "body": "Xem bản đồ minh họa. Kiểm tra, chỉnh sửa hoặc thêm địa chỉ thu gom ở phần bên dưới.",
     "next": "Tiếp tục"
   },
   {
@@ -88,21 +88,21 @@ export const guides:Step[]=[
     "id": "G13",
     "route": "048",
     "title": "Kiểm tra giỏ rác",
-    "body": "Xem tổng tiền và điểm dự kiến trước khi chọn giờ thu gom.",
+    "body": "Xem tổng khối lượng và điểm dự kiến trước khi chọn giờ thu gom.",
     "next": "Tiếp tục"
   },
   {
     "id": "G14",
     "route": "018",
-    "title": "Hẹn Ve Ve đến nhà",
-    "body": "Chọn Đặt lịch thu gom để bắt đầu từ địa chỉ và khối lượng.",
+    "title": "Nhập địa chỉ thu gom",
+    "body": "Nhập địa chỉ nơi Ve Ve sẽ đến. Bạn cũng có thể chọn một địa chỉ đã lưu bên dưới.",
     "next": "Tiếp tục"
   },
   {
     "id": "G15",
     "route": "018",
     "title": "Đúng chỗ hẹn chưa?",
-    "body": "Kiểm tra vị trí ghim trên bản đồ. Thêm ghi chú nếu lối vào khó tìm.",
+    "body": "Bản đồ dùng để minh họa. Kiểm tra địa chỉ đã nhập và thêm chỉ dẫn nếu lối vào khó tìm.",
     "next": "Tiếp tục"
   },
   {
@@ -116,7 +116,7 @@ export const guides:Step[]=[
     "id": "G17",
     "route": "020",
     "title": "Chọn giờ bạn có nhà",
-    "body": "Chọn ngày, rồi chọn một khung giờ còn chỗ. Bạn có thể đổi trước khi xác nhận.",
+    "body": "Chọn ngày ở phía trên rồi chạm vào khung giờ bạn có mặt. Khung viền đang chỉ giờ đã chọn.",
     "next": "Tiếp tục"
   },
   {
@@ -130,14 +130,14 @@ export const guides:Step[]=[
     "id": "G19",
     "route": "024",
     "title": "Ve Ve đang ở đâu?",
-    "body": "Theo dõi lộ trình đến điểm hẹn và thời gian dự kiến ở ngay dưới bản đồ.",
+    "body": "Xem bản đồ mô phỏng và kiểm tra giờ hẹn trong phần thông tin chuyến bên dưới.",
     "next": "Tiếp tục"
   },
   {
     "id": "G20",
     "route": "024",
     "title": "Cần chỉ đường thêm?",
-    "body": "Gọi hoặc nhắn tin cho Ve Ve khi cần mô tả cổng vào hay thay đổi điểm gặp.",
+    "body": "Dùng nút liên hệ hoặc nhắn tin để gửi chỉ dẫn sau khi Ve Ve nhận đơn.",
     "next": "Tiếp tục"
   },
   {
@@ -151,21 +151,21 @@ export const guides:Step[]=[
     "id": "G22",
     "route": "026",
     "title": "Tìm phần quà phù hợp",
-    "body": "Tìm theo từ khóa hoặc chọn danh mục để thu hẹp danh sách ưu đãi.",
+    "body": "Nhập từ khóa hoặc chọn danh mục để lọc danh sách ưu đãi.",
     "next": "Tiếp tục"
   },
   {
     "id": "G23",
     "route": "028",
     "title": "Xem lại trước khi đổi",
-    "body": "Kiểm tra điều kiện dùng và số điểm cần có. Bạn sẽ xác nhận ở bước tiếp theo.",
+    "body": "Kiểm tra điểm cần đổi và điều kiện sử dụng trước khi tiếp tục.",
     "next": "Tiếp tục"
   },
   {
     "id": "G24",
     "route": "031",
     "title": "Quà đã đổi nằm ở đây",
-    "body": "Mở voucher để xem mã, hạn sử dụng và địa điểm áp dụng.",
+    "body": "Chọn trạng thái Có thể dùng, Đã dùng hoặc Hết hạn. Chạm voucher đang dùng được để xem mã.",
     "next": "Tiếp tục"
   },
   {
