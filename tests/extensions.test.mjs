@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {fixture} from './fixture.mjs';
 const photo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
 test('cart, partner evidence, device history and voucher use persist through restart',{timeout:120000},async t=>{
-  const {request,password,restart}=await fixture(t);
+  const {request,password,restart}=await fixture(t,{postgres:true});
   async function call(status,...args){
     const r=await request(...args);
     assert.equal(r.status,status,args[0]+' '+String(r.value.error??''));
