@@ -76,11 +76,12 @@ const registrationStore = {
   name: '',
 };
 
+import {palette as palette} from '../design-system/figma';
 const C = {
   paper: '#FFFFFF',
   ink: '#102D26',
-  green: '#087A55',
-  forest: '#11392F',
+  green: palette.action,
+  forest: palette.deep,
   muted: '#506C62',
   mint: '#DFF3E8',
   border: '#DDE9E2',
@@ -292,7 +293,7 @@ export default function Auth({ id, go, back }: AuthProps) {
       go('005');
       return;
     }
-    replaceTo(home(nextSession.role));
+    replaceTo(nextSession.role==='user'?'U83':home(nextSession.role));
   }
 
   async function run(task: () => Promise<void>) {
@@ -423,7 +424,7 @@ export default function Auth({ id, go, back }: AuthProps) {
           await api('/me', 'PATCH', { name: name.trim() });
         }
         await api('/preferences', 'PUT', { city, interests });
-        replaceTo(home(session.role));
+        replaceTo(session.role==='user'?'U84':home(session.role));
       } else {
         replaceTo('003');
       }

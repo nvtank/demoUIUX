@@ -20,7 +20,7 @@ const sql={
  FROM orders o JOIN users u ON u.id=o.user_id LEFT JOIN users sh ON sh.id=o.shipper_id LEFT JOIN stations st ON st.id=o.station_id`,
  stations:`SELECT s.*,EXISTS(SELECT 1 FROM station_dispatches d WHERE d.station_id=s.id AND d.finished_at IS NULL) dispatched FROM stations s`,
  dispatches:'SELECT d.*,s.name FROM station_dispatches d JOIN stations s ON s.id=d.station_id',
- inventory:'SELECT m.id,m.name,COALESCE(SUM(i.weight),0) weight FROM materials m LEFT JOIN inventory i ON i.material_id=m.id GROUP BY m.id',
+ inventory:'SELECT m.id,m.name,m.rate,COALESCE(SUM(i.weight),0) weight FROM materials m LEFT JOIN inventory i ON i.material_id=m.id GROUP BY m.id',
  products:'SELECT p.*,c.name category FROM products p LEFT JOIN categories c ON c.id=p.category_id',
  categories:'SELECT id,name FROM categories',
  vouchers:'SELECT v.*,(SELECT count(*)::int FROM redemptions r WHERE r.voucher_id=v.id) redeemed FROM vouchers v',

@@ -2,7 +2,8 @@
 import {z} from 'zod';
 import {db,fail} from './db.js';
 export const household=Router();
-const image=z.string().max(800000).regex(/^data:image\/(jpeg|png);base64,[a-zA-Z0-9+/=]+$/);
+import {validPhoto} from './media.js';
+const image=z.string().max(1600000).refine(validPhoto);
 household.get('/avatar',async(req,res)=>res.json((await db.query('SELECT avatar FROM users WHERE id=$1',[req.user.id])).rows[0]));
 household.put('/avatar',async(req,res)=>{await db.query('UPDATE users SET avatar=$2 WHERE id=$1',[req.user.id,image.parse(req.body.avatar)]);res.json({saved:true})});
 household.post('/support-feedback',async(req,res)=>{const data=z.object({message:z.string().trim().min(1).max(4000),attachment:image.optional()}).parse(req.body);res.status(201).json((await db.query('INSERT INTO feedback(user_id,message,attachment) VALUES($1,$2,$3) RETURNING id',[req.user.id,data.message,data.attachment||null])).rows[0])});

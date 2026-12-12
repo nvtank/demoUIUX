@@ -1,0 +1,50 @@
+// SQL migrations in database/migrations own the schema. Map only the scan/cart module.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Material {
+  id    Int             @id @default(autoincrement())
+  name  String          @unique
+  rate  Int
+  scans WasteScan[]
+  items WasteCartItem[]
+  @@map("materials")
+}
+
+model WasteScan {
+  id          Int      @id @default(autoincrement())
+  user_id     Int
+  material_id Int
+  material    Material @relation(fields: [material_id], references: [id])
+  photo       String
+  confidence  Float
+  provider    String
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+  @@index([user_id, created_at(sort: Desc)], map: "scan_history")
+  @@map("waste_scans")
+}
+
+model WasteCart {
+  user_id    Int             @id
+  revision   Int             @default(0)
+  updated_at DateTime        @default(now()) @db.Timestamptz(6)
+  items      WasteCartItem[]
+  @@map("waste_carts")
+}
+
+model WasteCartItem {
+  user_id     Int
+  material_id Int
+  weight      Decimal   @db.Decimal(9, 3)
+  note        String    @default("") @db.VarChar(400)
+  cart        WasteCart @relation(fields: [user_id], references: [user_id], onDelete: Cascade)
+  material    Material  @relation(fields: [material_id], references: [id])
+  @@id([user_id, material_id])
+  @@map("waste_cart_items")
+}

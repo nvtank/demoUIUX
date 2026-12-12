@@ -1,4 +1,4 @@
-﻿import { spawn } from "node:child_process";
+﻿import { spawn, execFileSync } from "node:child_process";
 import { once } from "node:events";
 import { createServer } from "node:net";
 import { randomBytes } from "node:crypto";
@@ -18,7 +18,7 @@ async function port() {
   await new Promise((r) => tcp.close(r));
   return number;
 }
-export async function fixture(t) {
+export async function fixture(t, {postgres=false}={}) {
   const dataDir = await mkdtemp(join(tmpdir(), "ecoloop-test-"));
   const portDb = await port(),
     portApi = await port();
@@ -35,6 +35,20 @@ export async function fixture(t) {
       "postgres://postgres:postgres@127.0.0.1:" + portDb + "/postgres",
     PORT: String(portApi),
   };
+  // Prisma's native engine uses the real PostgreSQL wire protocol.
+  // Bind only to loopback, allocate a random port and never touch a developer database.
+  if(postgres){
+    const secret=randomBytes(24).toString('hex');
+    const docker=(...args)=>execFileSync('docker',args,{encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+    const cid=docker('run','-d','--rm','-e','POSTGRES_PASSWORD='+secret,'-p','127.0.0.1::5432','postgres:16-alpine');
+    t.after(()=>{docker('stop','-t','2',cid)});
+    const port=docker('port',cid,'5432/tcp').split(':').at(-1);
+    env.DATABASE_URL='postgres://postgres:'+secret+'@127.0.0.1:'+port+'/postgres';
+    for(let i=0;i<100;i++){
+      try{docker('exec',cid,'pg_isready','-h','127.0.0.1','-U','postgres');break}
+      catch{if(i===99)throw Error('PostgreSQL startup timeout');await wait(250)}
+    }
+  }
   let embedded,
     socket,
     child,
@@ -75,6 +89,7 @@ export async function fixture(t) {
     await rm(dataDir, { recursive: true, force: true });
   });
   async function start() {
+    if(!postgres){
     embedded = await PGlite.create(dataDir);
     socket = new PGLiteSocketServer({
       db: embedded,
@@ -83,6 +98,7 @@ export async function fixture(t) {
       maxConnections: 20,
     });
     await socket.start();
+    }
     const setup = node("setup", ["--seed"]);
     const [code] = await once(setup, "exit");
     if (code !== 0) throw Error("Migration/seed failed: " + logs.slice(-5000));

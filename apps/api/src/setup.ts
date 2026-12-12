@@ -31,6 +31,11 @@ try {
     await c.query((await fs.readFile(path.join(root,'seeds','002_admin.sql'),'utf8')).replace(/^\uFEFF/,''));
     await c.query('INSERT INTO demo_seeds VALUES(2)');
    }
+   if(!(await c.query('SELECT 1 FROM demo_seeds WHERE version=3')).rowCount){
+    await c.query('INSERT INTO iot_devices(station_id) SELECT id FROM stations ON CONFLICT DO NOTHING');
+    await c.query('INSERT INTO iot_readings(device_id,fill_level,battery,temperature) SELECT d.id,s.fill_level,s.battery,s.temperature FROM iot_devices d JOIN stations s ON d.station_id=s.id');
+    await c.query('INSERT INTO demo_seeds VALUES(3)');
+   }
   });
  }
 } finally {await db.end()}

@@ -1,0 +1,33 @@
+name: EcoLoop demo
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.18.0'
+      - run: npm run test:offline
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: node scripts/configure.mjs 127.0.0.1
+      - run: docker compose up --build --wait
+      - run: curl --fail http://localhost:4000/health
+      - run: npx expo export --platform all
+        working-directory: apps/mobile
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:web
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-smoke
+          path: test-results/**/*.png
+          if-no-files-found: ignore
