@@ -17,7 +17,7 @@
 | [041 · Địa chỉ của tôi](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=1-3071) | /user/041 | Account | /me, /addresses, /preferences | 039, G08, 018 | Có mã |
 | [046 · Nhập mã khôi phục](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=1-3389) | /user/046 | Auth | /auth/recovery, /auth/reset | 006, 047 | Có mã |
 | [047 · Tạo mật khẩu mới](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=1-3423) | /user/047 | Auth | /auth/recovery, /auth/reset | 046, 003 | Có mã |
-| [U49 · Chọn vai trò của bạn](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=14-1936) | /user/U49 | Auth | /auth/recovery, /auth/reset | 001, 003, S046, A076 | Có mã |
+| [U49 · Chọn vai trò của bạn](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=14-1936) | /user/U49 | Auth | Chọn vai trò | 001, 003, S046, A076 | Có mã |
 | [U83 · Đăng nhập thành công](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=82-2028) | /user/U83 | AuthSuccess | /session | 008 | Đã thêm |
 | [U84 · Đăng ký thành công](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=82-2522) | /user/U84 | AuthSuccess | /session | G01 | Đã thêm |
 | [G01 · Welcome](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=120-2034) | /user/008 | Spotlight | Lưu trên máy | 008, G02 | Đã thêm |
@@ -87,7 +87,7 @@
 | [S075L · Đăng xuất Ve Ve?](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-3444) | /shipper/S075L | Shipper | /me, /preferences | S075, S046 | Có mã |
 | [S075N · Âm báo đơn mới](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-3421) | /shipper/S075N | Shipper | /me, /preferences | S075 | Có mã |
 | [A088 · Quét mã nhận bàn giao](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-4577) | /admin/A088 | Admin | /admin/orders, /admin/orders/{id}/verify | A092, A089 | Có mã |
-| [A089 · Phân loại đầu vào](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-4610) | /admin/A089 | Admin | /admin/orders, /admin/orders/{id}/verify | A088, A090 | Có mã |
+| [A089 · Phân loại đầu vào](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-4610) | /admin/A089 | Admin | /admin/orders, /admin/orders/{id}/evidence | A088, A090 | Có mã |
 | [A090 · Xác nhận số cân nhập](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-4675) | /admin/A090 | Admin | /admin/orders, /admin/orders/{id}/verify | A089, A091 | Có mã |
 | [010 · Ưu đãi nổi bật](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=1-711) | /user/010 | Rewards | /vouchers, /redemptions, /wallet | 008, 028, U63, U67, 026, 012, 034, 039 | Có mã |
 | [026 · Chợ quà xanh](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=1-1733) | /user/026 | Rewards | /vouchers, /redemptions, /wallet | G05, 033, 031, 027, 028, U67, U63, U71, 008, 012, 034, 039 | Có mã |
@@ -182,7 +182,7 @@
 | [A081 · Tăng trưởng vòng xanh](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-3852) | /admin/A081 | Admin | /admin/growth | A078, A081E, A082, A092, A094 | Có mã |
 | [A081E · Xuất báo cáo tăng trưởng](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-3946) | /admin/A081E | Admin | /admin/growth | A081 | Có mã |
 | [A082 · Mạng lưới điểm thu](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-3974) | /admin/A082 | Admin | /admin/stations, /admin/dispatches | A084, A086, A087, A078, A092, A094 | Có mã |
-| [A083 · Điểm thu Công viên 29/3](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-4071) | /admin/A083 | Admin | /admin/stations, /admin/dispatches | A084, A085 | Có mã |
+| [A083 · Điểm thu Công viên 29/3](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-4071) | /admin/A083 | Admin | /admin/stations, /admin/stations/{id}/readings | A084, A085 | Có mã |
 | [A084 · Cảnh báo cần xử lý](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-4130) | /admin/A084 | Admin | /admin/stations, /admin/dispatches | A082, A084A, A086, A085, A083, A078, A092, A094 | Có mã |
 | [A084A · Cảnh báo đã điều phối](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-4218) | /admin/A084A | Admin | /admin/stations, /admin/dispatches | A084, A085A, A083, A085 | Có mã |
 | [A085 · Điều phối xe khu vực](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-4284) | /admin/A085 | Admin | /admin/stations, /admin/dispatches | A084, A085A | Có mã |
@@ -204,7 +204,7 @@
 | [A096A · Phê duyệt thành công](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-5373) | /admin/A096A | Admin | /admin/shippers | A096, A095 | Có mã |
 | [A096B · Xác nhận từ chối hồ sơ?](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-5398) | /admin/A096B | Admin | /admin/shippers | A096, A096C | Có mã |
 | [A096C · Đã từ chối hồ sơ](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-5423) | /admin/A096C | Admin | /admin/shippers | A096B, A095 | Có mã |
-| [A096P · Hồ sơ xác minh](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-5348) | /admin/A096P | Admin | /admin/shippers | A096 | Có mã |
+| [A096P · Hồ sơ xác minh](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-5348) | /admin/A096P | Admin | /admin/shippers/{id}/document | A096 | Có mã |
 | [A097 · Kho ưu đãi xanh](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-5446) | /admin/A097 | Admin | /admin/vouchers | A094, A097E, A097G, A097N, A098, A078, A082, A092 | Có mã |
 | [A097E · Chỉnh sửa ưu đãi](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-5547) | /admin/A097E | Admin | /admin/vouchers | A097 | Có mã |
 | [A097G · Chỉnh sửa ưu đãi](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=7-5579) | /admin/A097G | Admin | /admin/vouchers | A097 | Có mã |

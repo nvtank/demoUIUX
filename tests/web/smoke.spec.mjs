@@ -45,10 +45,28 @@ for(const [role,path,marker] of [['user','/user/008','VÍ ECO-COINS'],['shipper'
    if(role==='user'){
     await page.getByRole('tab',{name:'Quét rác'}).click({timeout:6000});
     await expect(page).toHaveURL(origin+'/user/012');
-    await expect(page.getByText('Chọn ảnh từ thư viện')).toBeVisible();
+    await expect(page.getByRole('button',{name:'Chọn ảnh từ thư viện',exact:true})).toBeVisible();
     await capture('camera');
     await page.getByText('Phân loại thủ công',{exact:true}).click();
-    await expect(page.getByText('Nhựa PET',{exact:true}).first()).toBeVisible();
+    await page.getByText('Nhựa PET',{exact:true}).first().click({timeout:8000});
+    const press=async name=>page.getByRole('button',{name,exact:true}).last().click({timeout:8000});
+    await page.getByLabel('Khối lượng ước tính (kg)',{exact:true}).fill('2.75');
+    await press('Lưu & đặt lịch thu gom');
+    await page.getByLabel('Địa chỉ thu gom',{exact:true}).fill('24 Nguyễn Thị Minh Khai, Hải Châu');
+    await press('Xác nhận vị trí này');
+    await press('Tiếp tục chọn khung giờ');
+    await press('Tiếp tục xác nhận');
+    const created=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/api/orders'),{timeout:15000});
+    await press('Xác nhận đặt gom');
+    const order=await created;
+    expect(order.status()).toBe(201);
+    await expect(page).toHaveURL(origin+'/user/022');
+    const orderBody=await order.json();
+    const jobs=await page.request.get('http://127.0.0.1:4000/api/orders');
+    const record=(await jobs.json()).find(j=>j.id===(orderBody.id));
+    expect(Number(record.weight)).toBe(2.75);
+    expect(record.status).toBe('PENDING');
+    await capture('booking');
    }
    expect(errors).toEqual([]);
   }finally{await capture('last-'+role)}

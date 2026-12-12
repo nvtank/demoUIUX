@@ -68,7 +68,7 @@ export function Frame({title,group,back,go,tab,modal,children,busy,error,menu}:{
      {tabs.map(([id,label,icon],i)=><Pressable accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{selected:tab===id}} key={id}
       onPressIn={()=>{if(!d.reduceMotion)x.value=withTiming((i+.5)*navWidth/5-22,{duration:120})}}
       onPressOut={()=>{x.value=target.current}}
-      onPress={()=>{feedback();if(tab!==id||!home&&id==='008')go(id);else scroll.current?.scrollTo({y:0,animated:!d.reduceMotion})}}
+      onPress={()=>{feedback();if(tab!==id||id==='012'||!home&&id==='008')go(id);else scroll.current?.scrollTo({y:0,animated:!d.reduceMotion})}}
       style={{flex:1,alignItems:'center',gap:3,justifyContent:'flex-end'}}>
       <View style={[{padding:7,borderRadius:24},id==='012'&&{backgroundColor:p.leaf,padding:12}]}><Icon name={icon} size={21}/></View>
       <Text numberOfLines={1} style={{...type.Micro,fontSize:10,color:tab===id?c.green:c.muted}}>{label}</Text>

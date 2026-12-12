@@ -1,3 +1,6 @@
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {useIsFocused} from '@react-navigation/native';
+import {palette as p,type} from '../design-system/figma';
 import React, { ReactNode, useEffect, useState } from 'react';
 import { Image, ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Share, Text, View, useWindowDimensions } from 'react-native';
 import { ArrowLeft, Bell, Box, Clock, Gift, Home, LogOut, MapPin, Menu, Package, ShieldCheck, Users, X } from 'lucide-react-native';
@@ -28,8 +31,22 @@ export default function Admin({id,go,back,api,session,logout}:ScreenProps){
  const [data,setData]=useState<Record<string,any>>({}),[loading,setLoading]=useState(true),[error,setError]=useState(''),[busy,setBusy]=useState(false),[reload,setReload]=useState(0);
  const [search,setSearch]=useState(''),[filter,setFilter]=useState(''),[menu,setMenu]=useState(false),[,update]=useState(0);
  const [period,setPeriod]=useState('Hôm nay'),[months,setMonths]=useState('6 tháng');
+ const insets=useSafeAreaInsets();
+ const focused=useIsFocused();
  const wide=useWindowDimensions().width>=800;
  useEffect(()=>{let alive=true;setError('');setFilter('');setSearch('');setLoading(true);const keys=(resources[id]??'').split(' ').filter(Boolean);Promise.all(keys.map(async k=>[k,await api('/admin/'+k+(k==='inspections'?'?limit=500':k==='stats'?'?period='+encodeURIComponent(period):k==='growth'?'?months='+months.split(' ')[0]:''))])).then(rows=>{if(alive)setData(Object.fromEntries(rows))}).catch(e=>{if(alive)setError(e.message)}).finally(()=>{if(alive)setLoading(false)});return()=>{alive=false}},[id,reload,period,months,session.token]);
+ useEffect(()=>{
+  if(!focused||!['AORD','A092','A088','A095','A082','A084','A078'].includes(id))return;
+  let live=true;
+  const timer=setInterval(async()=>{
+   const keys=resources[id].split(' ');
+   try{
+    const results=await Promise.all(keys.map(async key=>[key,await api('/admin/'+key+(key==='stats'?'?period='+encodeURIComponent(period):''))]));
+    if(live)setData(Object.fromEntries(results));
+   }catch(e){if(live)setError(e instanceof Error?e.message:'Lỗi đồng bộ')}
+  },10000);
+  return()=>{live=false;clearInterval(timer)};
+ },[id,focused,period,api]);
  const draft=context.draft, picked=context.picked, recent=context.recent;
  const change=(key:string,v:string)=>{context.draft[key]=v;update(i=>i+1)};
  const field=(label:string,key:string,initial='',numeric=false)=> <Field label={label} value={draft[key]??initial} numeric={numeric} change={v=>change(key,v)}/>;
@@ -59,7 +76,7 @@ export default function Admin({id,go,back,api,session,logout}:ScreenProps){
  },[id,ship.id,order.id]);
  const goTab=tabs.find(t=>t[0]===id)?.[0]??(Number(id.slice(1,4))<=81?'A078':Number(id.slice(1,4))<=87?'A082':Number(id.slice(1,4))<=93?'A092':'A094');
  const title=id==='A078'?'Tổng quan trạm':titles[id]??extraTitles[id]??'Vận hành EcoLoop';
- const head=<View style={s.row}><Pressable accessibilityLabel="Quay lại" accessibilityRole="button" onPress={back} style={s.icon}><ArrowLeft size={20} color={colors.green}/></Pressable><View style={{flex:1}}><Text style={s.eyebrow}>{id==='A078'?'VẬN HÀNH  /  ĐÀ NẴNG':'TRẠM TÁI CHẾ · '+tabs.find(t=>t[0]===goTab)?.[1].toUpperCase()}</Text><Text accessibilityRole="header" style={s.heading}>{title}</Text></View>{!modals.has(id)&&<Pressable accessibilityRole="button" accessibilityLabel="Mở danh mục vận hành" style={s.icon} onPress={()=>setMenu(true)}><Menu size={19} color={colors.green}/></Pressable>}</View>;
+ const head=<View style={s.row}>{id!=='A078'&&<Pressable accessibilityLabel="Quay lại" accessibilityRole="button" onPress={back} style={s.icon}><ArrowLeft size={20} color={colors.green}/></Pressable>}<View style={{flex:1}}><Text style={s.eyebrow}>{id==='A078'?'VẬN HÀNH  /  ĐÀ NẴNG':'TRẠM TÁI CHẾ · '+tabs.find(t=>t[0]===goTab)?.[1].toUpperCase()}</Text><Text accessibilityRole="header" style={[s.heading,id==='A078'&&type.Hero]}>{title}</Text></View>{!modals.has(id)&&<Pressable accessibilityRole="button" accessibilityLabel="Mở danh mục vận hành" style={s.icon} onPress={()=>setMenu(true)}><Menu size={19} color={colors.green}/></Pressable>}</View>;
  const stationRow=(v:RecordData,dest='A083')=><Row key={v.id} title={v.name+' · '+fmt(fill(v))+'%'} detail={v.address} action={()=>pick('station',v,dest)} icon={ico(MapPin)}/>;
  const orderRow=(o:RecordData,dest:string)=><Row key={o.id} title={'Đơn #'+o.id+' · '+(o.user_name??o.name??'Hộ gia đình')} detail={stage(o)+' · '+(o.address??'')} action={()=>pick('order',o,dest)} icon={ico(Package)}/>;
  const config=Object.fromEntries(list('settings').map(r=>[r.id,r.value]));
@@ -67,7 +84,37 @@ export default function Admin({id,go,back,api,session,logout}:ScreenProps){
  const formValue=(k:string,defaultValue:unknown='')=>draft[k]??String(defaultValue??'');
  let body:ReactNode;
  switch(id){
- case 'A078':body=<><Chips value={period} change={setPeriod} options={['Hôm nay','Tuần này','Tháng này']}/><Hero tag={"Tổng rác tiếp nhận "+period.toLowerCase()} title={fmt(stats.total_weight)+' kg'} detail={period+' · Khối lượng đã xác nhận'}/>{row(list('stations').filter(v=>fill(v)>=85).length+' điểm cần thu gom','A084','Cảm biến mô phỏng · Xem cảnh báo',ico(Bell))}<Stats items={[[ 'Đơn hoàn tất',fmt(stats.completed)],['Trạm tiếp nhận',fmt(stats.stations)]]}/>{row('Giám sát Ve Ve','A079',fmt(stats.shippers)+' đối tác',ico(Users))}{row('Tỷ lệ tái chế','A080','Theo dõi dòng vật liệu')}{row('Thống kê tăng trưởng','A081',fmt(stats.users)+' hộ gia đình')}{inventory.map(r=><View key={r.id??r.name}><Text style={s.label}>{r.name} · {fmt(r.weight)} kg</Text><View style={{height:6,borderRadius:3,backgroundColor:colors.mint}}><View style={{borderRadius:3,height:6,width:(100*Number(r.weight)/Math.max(1,inventory.reduce((sum,i)=>sum+Number(i.weight),0))+'%') as any,backgroundColor:colors.green}}/></View></View>)}</>;break;
+ case 'A078':{
+  const weight=inventory.reduce((sum,item)=>sum+Number(item.weight),0);
+  const alerts=list('stations').filter(item=>fill(item)>=85);
+  body=<>
+   <View style={s.row}>{['Hôm nay','Tuần này','Tháng này'].map(item=>
+    <Pressable key={item} accessibilityRole="button" accessibilityState={{selected:item===period}} onPress={()=>setPeriod(item)}
+     style={{flex:1,minHeight:48,alignItems:'center',justifyContent:'center',borderRadius:16,backgroundColor:period===item?p.action:p.mint}}>
+     <Text style={{...type.Label,color:period===item?p.paper:p.deep}}>{item}</Text>
+    </Pressable>)}</View>
+   <Hero tag={'Tổng rác tiếp nhận '+period.toLowerCase()} title={fmt(stats.total_weight)+' kg'} detail={period+' · Khối lượng đã xác nhận'}/>
+   <Pressable accessibilityRole="button" onPress={()=>go('A084')} style={[s.row,{padding:14,backgroundColor:p.sun,borderRadius:18}]}>
+    <View style={[s.icon,{backgroundColor:'white'}]}><Bell size={20} color={p.warning}/></View>
+    <View style={{flex:1}}><Text style={{...type.Row,color:p.warning}}>{alerts.length} điểm cần thu gom</Text>
+    <Text style={{...type.Small,color:p.warning}}>{alerts.filter(item=>fill(item)>95).length} điểm trên 95% · Điều phối ngay</Text></View>
+   </Pressable>
+   <Stats items={[[ 'Đơn hoàn tất',fmt(stats.completed)],['Trạm tiếp nhận',fmt(stats.stations)]]}/>
+   <Pressable accessibilityRole="button" onPress={()=>go('AINE')} style={{backgroundColor:p.wash,padding:16,borderRadius:18,gap:10}}>
+    <Text style={s.strong}>Cơ cấu vật liệu</Text>
+    {inventory.slice().sort((a,b)=>Number(b.weight)-Number(a.weight)).map((r,i)=>{
+     const ratio=Math.round(100*Number(r.weight)/Math.max(1,weight));
+     return <View key={r.id} style={{gap:4}}><Text style={{...type.Label,color:p.deep}}>{r.name} · {ratio}% · {fmt(r.weight)} kg</Text>
+      <View style={{height:8,borderRadius:4,backgroundColor:p.line}}><View style={{borderRadius:4,height:8,width:(ratio+'%') as '100%',backgroundColor:[p.deep,p.action,p.accent][i%3]}}/></View>
+     </View>
+    })}
+   </Pressable>
+   <Text style={{...type.Section,color:p.ink,marginVertical:8}}>Vận hành</Text>
+   {row('Giám sát Ve Ve','A079',fmt(stats.shippers)+' đối tác',ico(Users))}
+   {row('Tỷ lệ tái chế','A080','Theo dõi dòng vật liệu')}
+   {row('Thống kê tăng trưởng','A081',fmt(stats.users)+' hộ gia đình')}
+  </>;break
+ }
  case 'A079':{const all=list('shippers'),show=all.filter(r=>!filter||filter==='Tất cả'||(filter==='Đang gom'?r.active_orders>0:r.online));body=<><Stats items={[['Trực tuyến',all.filter(r=>r.online).length],['Đang thu gom',all.filter(r=>r.active_orders>0).length]]}/><MapPanel name="Nguyễn Thị Minh Khai"/>{chips(['Tất cả','Đang gom','Trực tuyến'])}{show.map(r=><Row key={r.id} title={r.name} detail={r.email} action={()=>pick('shipper',r,r.approved?'A095D':'A096')}/>) }{!show.length&&empty()}<Notice>Vị trí minh họa phục vụ điều phối.</Notice></>;break}
  case 'AINE':{const kg=inventory.reduce((v,x)=>v+Number(x.weight),0);body=<><Hero tag="Vật liệu trong kho" title={fmt(kg)+' kg'}/>{inventory.length?<Chart title="Khối lượng theo vật liệu" data={inventory.map(r=>({label:r.name,value:Number(r.weight)}))}/>:empty()}{inventory.map(r=><Card key={r.id}><Text style={s.strong}>{r.name} · {fmt(r.weight)} kg</Text>{field('Eco-Coins / kg','rate'+r.id,String(r.rate),true)}<Button disabled={busy||!draft['rate'+r.id]} action={()=>save('materials/'+r.id,{rate:Number(draft['rate'+r.id])},undefined,'PATCH')}>Lưu đơn giá {r.name}</Button></Card>)}</>;break}
  case 'A080':case 'A093':{
@@ -121,9 +168,9 @@ export default function Admin({id,go,back,api,session,logout}:ScreenProps){
  default:body=<>{finish('Tổng quan vận hành','A078')}</>;
  }
  const showTabs=!modals.has(id);
- const nav=<View style={[s.tabbar,wide&&{left:20,top:26,bottom:undefined,right:undefined,width:175,flexDirection:'column',alignSelf:'flex-start',marginHorizontal:0}]}>{tabs.map(([dest,label,I])=><Pressable key={dest} accessibilityRole="tab" accessibilityState={{selected:goTab===dest}} style={{flex:1,minHeight:43,alignItems:'center',justifyContent:wide?'flex-start':'center',paddingHorizontal:wide?12:0,gap:wide?10:3,flexDirection:wide?'row':'column'}} onPress={()=>goto(dest)}><I size={19} color={goTab===dest?colors.green:colors.muted}/><Text style={[s.label,{fontSize:wide?15:10,fontWeight:goTab===dest?'700':'400',color:goTab===dest?colors.green:colors.muted}]}>{label}</Text></Pressable>)}</View>;
+ const nav=<View style={[s.tabbar,{bottom:12+insets.bottom},wide&&{left:20,top:26,bottom:undefined,right:undefined,width:175,flexDirection:'column',alignSelf:'flex-start',marginHorizontal:0}]}>{tabs.map(([dest,label,I])=><Pressable key={dest} accessibilityRole="tab" accessibilityState={{selected:goTab===dest}} style={{flex:1,minHeight:43,alignItems:'center',justifyContent:wide?'flex-start':'center',paddingHorizontal:wide?12:0,gap:wide?10:3,flexDirection:wide?'row':'column'}} onPress={()=>goto(dest)}><I size={19} color={goTab===dest?colors.green:colors.muted}/><Text style={[s.label,{fontSize:wide?15:10,fontWeight:goTab===dest?'700':'400',color:goTab===dest?colors.green:colors.muted}]}>{label}</Text></Pressable>)}</View>;
  const inner=<>{head}{error&&<><Notice error>{error}</Notice><Button secondary action={()=>setReload(n=>n+1)}>Tải lại dữ liệu</Button></>}{loading?<ActivityIndicator color={colors.green}/>:body}</>;
- return <KeyboardAvoidingView style={s.page} behavior={Platform.OS==='ios'?'padding':undefined}>{modals.has(id)?<View style={s.overlay}><View style={s.modal}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.group}>{inner}</ScrollView></View></View>:<ScrollView key={id} keyboardShouldPersistTaps="handled" style={wide?{marginLeft:190}:undefined} contentContainerStyle={s.content}>{inner}</ScrollView>}{showTabs&&nav}<Modal visible={menu} transparent animationType="fade" onRequestClose={()=>setMenu(false)}><View style={{flex:1,backgroundColor:'rgba(16,45,38,.30)',flexDirection:'row'}}><Pressable style={{flex:1}} accessibilityLabel="Đóng danh mục" onPress={()=>setMenu(false)}/><ScrollView style={{backgroundColor:'white',width:'78%',maxWidth:380}} contentContainerStyle={{padding:20,paddingTop:40,gap:12}}><View style={s.row}><Text style={[s.heading,{flex:1}]}>Vận hành</Text><Pressable accessibilityLabel="Đóng" onPress={()=>setMenu(false)} style={s.icon}><X size={18}/></Pressable></View>{tabs.map(([dest,label])=><React.Fragment key={dest}>{row(label,dest)}</React.Fragment>)}{Object.entries(extraTitles).filter(([k])=>k!=='APEDIT').map(([k,t])=><React.Fragment key={k}>{row(t,k)}</React.Fragment>)}<Row title="Đăng xuất" action={logout} icon={ico(LogOut)}/></ScrollView></View></Modal></KeyboardAvoidingView>;
+ return <KeyboardAvoidingView style={[s.page,{paddingTop:insets.top}]} behavior={Platform.OS==='ios'?'padding':undefined}>{modals.has(id)?<View style={s.overlay}><View style={s.modal}><ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={s.group}>{inner}</ScrollView></View></View>:<ScrollView key={id} keyboardShouldPersistTaps="handled" style={wide?{marginLeft:190}:undefined} contentContainerStyle={s.content}>{inner}</ScrollView>}{showTabs&&nav}<Modal visible={menu} transparent animationType="fade" onRequestClose={()=>setMenu(false)}><View style={{flex:1,backgroundColor:'rgba(16,45,38,.30)',flexDirection:'row'}}><Pressable style={{flex:1}} accessibilityLabel="Đóng danh mục" onPress={()=>setMenu(false)}/><ScrollView style={{backgroundColor:'white',width:'78%',maxWidth:380}} contentContainerStyle={{padding:20,paddingTop:40,gap:12}}><View style={s.row}><Text style={[s.heading,{flex:1}]}>Vận hành</Text><Pressable accessibilityLabel="Đóng" onPress={()=>setMenu(false)} style={s.icon}><X size={18}/></Pressable></View>{tabs.map(([dest,label])=><React.Fragment key={dest}>{row(label,dest)}</React.Fragment>)}{Object.entries(extraTitles).filter(([k])=>k!=='APEDIT').map(([k,t])=><React.Fragment key={k}>{row(t,k)}</React.Fragment>)}<Row title="Đăng xuất" action={logout} icon={ico(LogOut)}/></ScrollView></View></Modal></KeyboardAvoidingView>;
 }
 
 

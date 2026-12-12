@@ -1,5 +1,8 @@
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+import {useIsFocused} from '@react-navigation/native';
+import {palette as palette,type as typography} from '../design-system/figma';
 import {pickPhoto} from '../services/device';
-﻿import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -186,6 +189,7 @@ export default function Shipper({
     [accepted, setAccepted] = useState(false),
     [stars, setStars] = useState(5);
   const [refresh, setRefresh] = useState(0);
+  const insets=useSafeAreaInsets(),focused=useIsFocused();
   const request = useRef(api);
   request.current = api;
   useEffect(() => {
@@ -198,6 +202,7 @@ export default function Shipper({
     setError("");
   }, [id]);
   useEffect(() => {
+    if(!focused)return;
     let live = true;
     setLoading(true);
     const paths: Record<keyof Data, string> = {
@@ -253,7 +258,7 @@ export default function Shipper({
       live = false;
       clearInterval(poll);
     };
-  }, [session.id, id, refresh]);
+  }, [session.id, id, refresh, focused]);
   const running = useRef(false);
   async function act(work: () => Promise<unknown>, next?: string) {
     if (running.current) return;
@@ -536,34 +541,23 @@ export default function Shipper({
                   }
                 />
                 <MapCard />
-                {row(
-                  "Xem " + available.length + " đơn gần bạn",
-                  "S052",
-                  "Khám phá đơn gần bạn",
-                  MapPin,
-                )}
+                <Pressable accessibilityRole="button" onPress={navigate('S052')} style={{borderRadius:18,backgroundColor:palette.deep,padding:12,flexDirection:'row',alignItems:'center',gap:12}}>
+                  <View style={{backgroundColor:palette.leaf,padding:10,borderRadius:14}}><MapPin color={palette.deep} size={18}/></View>
+                  <View style={{flex:1}}>
+                    <Text style={{...typography.Row,color:'white'}}>Xem {available.length} đơn gần bạn</Text>
+                    <Text style={{...typography.Small,color:palette.onDark}}>Khoảng cách mô phỏng · Xem danh sách</Text>
+                  </View>
+                </Pressable>
                 <View style={layout.stat}>
-                  <Box>{fact("Đơn hôm nay", String(todayJobs.length))}</Box>
-                  <Box>
-                    {fact(
-                      "Thu nhập",
-                      money(
-                        sum(
-                          data.earnings.filter(
-                            (e) =>
-                              new Date(e.created_at).toDateString() === today,
-                          ),
-                        ),
-                      ),
-                    )}
-                  </Box>
+                 {[
+                   ['Đơn hôm nay',String(todayJobs.length).padStart(2,'0'),todayJobs.filter(o=>o.status==='COMPLETED').length+' hoàn thành'],
+                   ['Thu nhập',money(sum(data.earnings.filter(e=>new Date(e.created_at).toDateString()===today))),'Đã đối soát']
+                 ].map(([label,value,detail])=><View key={label} style={{flex:1,gap:5,backgroundColor:palette.wash,padding:14,borderRadius:18}}>
+                   <Text style={{...typography.Label,color:palette.body}}>{label}</Text>
+                   <Text numberOfLines={1} adjustsFontSizeToFit style={{...typography.Title,color:palette.ink}}>{value}</Text>
+                   <Text style={{...typography.Detail,color:palette.forest}}>{detail}</Text>
+                 </View>)}
                 </View>
-                {row(
-                  data.me.name || session.name,
-                  "S075",
-                  "Ve Ve · Hồ sơ đối tác",
-                  User,
-                )}
               </>
             ) : (
               <>
@@ -592,11 +586,12 @@ export default function Shipper({
               Trophy,
             )}
             {row("Hỗ trợ khẩn cấp", "S054", "An toàn khi thu gom", Shield)}
+            {row(data.me.name||session.name,"S075","Ve Ve · Hồ sơ đối tác", User)}
           </>
         );
       }
       case "S052": {
-        const chip = filter || "Trong 3 km";
+        const chip = filter || "Gần nhất";
         const distance = (j: Job) => 1 + (Number(j.id) % 8) * 0.68;
         const list = available
           .filter((j) =>
@@ -1558,7 +1553,7 @@ export default function Shipper({
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : undefined}
-      style={[layout.root, dialog && layout.scrim]}
+      style={[layout.root, {paddingTop:insets.top},dialog && layout.scrim]}
     >
       <ScrollView
         keyboardShouldPersistTaps="handled"
@@ -1582,7 +1577,7 @@ export default function Shipper({
             )}
             <View style={{ flex: 1 }}>
               <Text style={layout.brow}>VE VE  /  {id==='S051'?(prefs.district||'Hải Châu').toUpperCase():section}</Text>
-              <Text accessibilityRole="header" style={layout.title}>
+              <Text accessibilityRole="header" style={[layout.title,id==='S051'&&typography.Hero]}>
                 {title}
               </Text>
             </View>
@@ -1598,7 +1593,7 @@ export default function Shipper({
         </View>
       </ScrollView>
       {showTabs && (
-        <BlurView intensity={85} tint="light" style={layout.tabs}>
+        <BlurView intensity={85} tint="light" style={[layout.tabs,{bottom:insets.bottom+10}]}>
           {tabs.map((t) => {
             const active =
               (num <= 52
@@ -1643,8 +1638,8 @@ export default function Shipper({
 const layout = StyleSheet.create({
   root: { backgroundColor: "white", flex: 1 },
   scrim: { backgroundColor: "#CFDAD5" },
-  scroll: { paddingHorizontal: 21, paddingVertical: 23 },
-  content: { width: "100%", maxWidth: 620, alignSelf: "center", gap: 10 },
+  scroll: { paddingHorizontal: 24, paddingVertical: 18 },
+  content: { width: "100%", maxWidth: 620, alignSelf: "center", gap: 12 },
   dialog: {
     padding: 18,
     borderRadius: 24,
@@ -1671,7 +1666,7 @@ const layout = StyleSheet.create({
     alignItems: "center",
   },
   brow: { fontSize: 10, color: c.green, fontWeight: "700", letterSpacing: 0.4 },
-  title: { fontSize: 23, lineHeight: 29, fontWeight: "800", color: c.ink },
+  title: { ...typography.Title, color: c.ink },
   stat: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
   track: {
     height: 8,

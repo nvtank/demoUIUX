@@ -330,7 +330,7 @@ export const s = StyleSheet.create({
   },
   chipText: { fontSize: 12, color: c.ink, fontWeight: "600" },
   map: {
-    height: 158,
+    height: 182,
     borderRadius: 17,
     overflow: "hidden",
     backgroundColor: c.mint,
