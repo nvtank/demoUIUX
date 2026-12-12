@@ -36,7 +36,10 @@ for(const [role,path,marker] of [['user','/user/008','VÍ ECO-COINS'],['shipper'
     await page.reload();
     await expect(page.getByText(marker,{exact:true})).toBeVisible();
     await expect(page.getByText('Chào mừng đến EcoLoop!')).toHaveCount(0);
-    await expect(page.getByText('2.450',{exact:true}).first()).toBeVisible({timeout:8000});
+    const me=await page.request.get('http://127.0.0.1:4000/api/me');
+    expect(me.ok()).toBeTruthy();
+    const balance=(await me.json()).balance;
+    await expect(page.getByText(balance.toLocaleString('vi-VN'),{exact:true}).first()).toBeVisible({timeout:8000});
    }
    await capture(role);
    if(role==='user'){

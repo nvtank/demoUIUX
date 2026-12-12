@@ -1581,7 +1581,7 @@ export default function Shipper({
               </Pressable>
             )}
             <View style={{ flex: 1 }}>
-              <Text style={layout.brow}>VE VE · {section}</Text>
+              <Text style={layout.brow}>VE VE  /  {id==='S051'?(prefs.district||'Hải Châu').toUpperCase():section}</Text>
               <Text accessibilityRole="header" style={layout.title}>
                 {title}
               </Text>

@@ -38,6 +38,7 @@ function respond(req:Request,res:Response,u:{id:number;name:string;role:string})
 }
 
 app.use(express.json({limit:'5mb'}));
+app.use((req,_res,next)=>{req.body??={};next()});
 app.get('/health',async(_req,res)=>{await db.query('SELECT 1');res.json({status:'ok'})});
 const auth=express.Router();
 const attempts=new Map<string,{count:number,until:number}>();

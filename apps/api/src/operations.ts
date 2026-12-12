@@ -15,6 +15,11 @@ operations.put('/partner-verification',async(req,res)=>{
   });
   res.json({saved:true});
 });
+operations.get('/admin/orders/:id/evidence',async(req,res)=>{
+  const {rows}=await db.query('SELECT evidence FROM orders WHERE id=$1',[id.parse(req.params.id)]);
+  if(!rows.length) fail(404,'Không tìm thấy đơn');
+  res.json({photo:rows[0].evidence});
+});
 operations.get('/admin/shippers/:id/document',async(req,res)=>{
   const {rows}=await db.query('SELECT photo,submitted_at FROM collector_verifications WHERE user_id=$1',[id.parse(req.params.id)]);
   res.set('Cache-Control','no-store').json(rows[0]??{photo:null});

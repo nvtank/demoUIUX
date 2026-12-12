@@ -13,11 +13,12 @@ const useDraft=create<DraftStore>(set=>({accounts:{},update:(user,values)=>set(s
 export function useAccount(id:number){const key=String(id);const draft=useDraft(s=>s.accounts[key]||empty);const update=useDraft(s=>s.update);return {draft,save:(v:Partial<Draft>)=>update(key,v)}}
 export type PageProps=ScreenProps&{draft:Draft;save:(v:Partial<Draft>)=>void;run:(fn:()=>Promise<void>)=>void;busy:boolean;report:(s:string)=>void};
 export function useData<T>(api:Api,path:string,initial:T,report:(s:string)=>void,version=0,interval=0){
+ const first=useRef(initial);
  const uid=useIdentity(s=>s.session?.id);
  const focused=useIsFocused();
  const result=useQuery<T>({queryKey:[uid,path,version],queryFn:()=>api(path),enabled:!!path&&!!uid&&focused,refetchInterval:interval||false});
  useEffect(()=>{if(result.error)report(result.error.message)},[result.error,report]);
- return result.data??initial;
+ return result.data??first.current;
 }
 export function useAction(){const lock=useRef(false);const [busy,setBusy]=useState(false);const [error,report]=useState('');const run=useCallback(async(fn:()=>Promise<void>)=>{if(lock.current)return;lock.current=true;setBusy(true);report('');try{await fn()}catch(e){report(e instanceof Error?e.message:'Vui lòng thử lại.')}finally{lock.current=false;setBusy(false)}},[]);return {busy,error,report,run}}
 export const states:Record<string,string>={PENDING:'Đang tìm Ve Ve',ACCEPTED:'Đã nhận',IN_PROGRESS:'Đang thu gom',COLLECTED:'Đã thu gom',HANDED_OVER:'Đã bàn giao',VERIFIED:'Đã xác minh',COMPLETED:'Hoàn thành',CANCELLED:'Đã hủy'};

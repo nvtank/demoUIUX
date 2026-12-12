@@ -78,6 +78,8 @@ test(
     await t.test(
       "collection creation, ownership and double acceptance",
       async () => {
+        const firstChallenge=(await call(200,"/challenges",user))[0];
+        await call(200,"/challenges/"+firstChallenge.id+"/join",user,"POST",{});
         material = (await call(200, "/materials", user))[0];
         const body = {
           address: "24 Trần Phú, Hải Châu",
@@ -122,6 +124,9 @@ test(
         const invBefore = await call(200, "/admin/inventory", admin);
         const inv = (rows) =>
           Number(rows.find((i) => i.id === material.id).weight);
+        await call(422, "/orders/" + job.id + "/collect", winner, "POST", {
+          items: [{ material_id: material.id, weight: 4.25 }], evidence:"fake"
+        });
         await call(200, "/orders/" + job.id + "/collect", winner, "POST", {
           items: [{ material_id: material.id, weight: 4.25 }],
           evidence: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
@@ -133,6 +138,9 @@ test(
           "POST",
           {},
         );
+        const evidence="/admin/orders/"+job.id+"/evidence";
+        await call(403,evidence,user);
+        assert.match((await call(200,evidence,admin)).photo,/^data:image/);
         const station = (await call(200, "/stations", winner))[0];
         await call(200, "/orders/" + job.id + "/handover", winner, "POST", {
           station_id: station.id,
@@ -155,6 +163,7 @@ test(
             .status,
           "COMPLETED",
         );
+        assert.equal(Number((await call(200,"/challenges",user))[0].progress),1);
         const reward = Math.floor(4.25 * material.rate);
         assert.equal(
           (await call(200, "/me", user)).balance - before.balance,

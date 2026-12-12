@@ -12,6 +12,11 @@ export const useIdentity=create<{session:Session|null;ready:boolean}>(()=>({sess
 
 function baseUrl(){
  const configured=process.env.EXPO_PUBLIC_API_URL;
+ if(web&&configured&&/^http:\/\/(localhost|127\.0\.0\.1):/.test(configured)&&['localhost','127.0.0.1'].includes(window.location.hostname)){
+   const url=new URL(configured);
+   url.hostname=window.location.hostname;
+   return url.toString().replace(/\/$/,'');
+ }
  if(configured)return configured.replace(/\/$/,'');
  const host=web?window.location.hostname:Constants.expoConfig?.hostUri?.split(':')[0];
  if(!host||(!web&&['localhost','127.0.0.1'].includes(host)))throw Error('Cấu hình EXPO_PUBLIC_API_URL bằng địa chỉ LAN của máy chạy API.');

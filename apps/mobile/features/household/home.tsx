@@ -17,7 +17,7 @@ export function offerArt(name:string){
  return require('../../assets/photos/coffee.jpg');
 }
 function Counter({amount}:{amount:number}){
- const reduced=useReducedMotion()||useContext(Display).reduceMotion;
+ const deviceReduced=useReducedMotion(),display=useContext(Display),reduced=deviceReduced||display.reduceMotion;
  const [value,setValue]=useState(reduced?amount:0);
  useEffect(()=>{
    if(reduced||!amount){setValue(amount);return}
@@ -31,9 +31,9 @@ type HomeProps=Pick<PageProps,'go'|'save'|'api'|'report'>&{me:Entity;orders:Enti
 export function Home({go,save,me,orders,address,vouchers,api,report}:HomeProps){
  const d=useContext(Display);
  const wallet=useData<Entity[]>(api,'/wallet',[],report);
- const credit=wallet.find(t=>Number(t.amount)>0);
+ const credit=wallet.find(t=>t.order_id&&Number(t.amount)>0);
  const now=new Date();
- const month=orders.filter(o=>o.status==='COMPLETED'&&new Date(o.scheduled_at).toDateString().slice(4,7)===now.toDateString().slice(4,7)&&new Date(o.scheduled_at).getFullYear()===now.getFullYear());
+ const month=orders.filter(o=>o.status==='COMPLETED'&&new Date(o.scheduled_at).getMonth()===now.getMonth()&&new Date(o.scheduled_at).getFullYear()===now.getFullYear());
  const [offer,setOffer]=useState(0);
  const current=vouchers[offer%vouchers.length];
  const swipe=Gesture.Pan().activeOffsetX([-20,20]).failOffsetY([-16,16]).runOnJS(true).onEnd(e=>{

@@ -37,7 +37,7 @@ add('post','auth/login auth/register auth/logout auth/recovery auth/reset scans 
 add('patch','me availability notifications/{id} addresses/{id}');
 add('put','preferences avatar cart/{id} waste-cart partner-verification');
 add('delete','addresses/{id}');
-add('get','stats growth users shippers orders stations dispatches inventory products categories vouchers posts campaigns withdrawals notifications audit inspections settings incidents stations/{id}/readings shippers/{id}/document','admin/');
+add('get','stats growth users shippers orders orders/{id}/evidence stations dispatches inventory products categories vouchers posts campaigns withdrawals notifications audit inspections settings incidents stations/{id}/readings shippers/{id}/document','admin/');
 add('post','stations stations/{id}/dispatch stations/{id}/readings dispatches/{id}/complete shippers/{id}/approve shippers/{id}/reject categories products vouchers campaigns notifications orders/{id}/verify withdrawals/{id}/approve withdrawals/{id}/reject','admin/');
 add('patch','users/{id} products/{id} vouchers/{id} posts/{id} settings/{key} materials/{id}','admin/');
 add('put','settings','admin/');

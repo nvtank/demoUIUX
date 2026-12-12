@@ -1,8 +1,8 @@
 # Đối chiếu Figma và mã nguồn
 
-[Mở thiết kế](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC). Bản đối chiếu trước triển khai, trên nền 5ac2ebf. 211 frame, 1076 vùng có tương tác và 87 nhóm component. Cột đích ghi liên kết trực tiếp giữa các frame trong thiết kế. Đường dẫn API chính viết gọn sau /api. Các màn dùng chung dữ liệu có thể không gọi API mới. “Có mã” ghi nhận luồng sẵn có, chưa xác nhận chất lượng hiển thị. Xem TESTING.md về kết quả thực chạy.
+[Mở thiết kế](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC). Bản đối chiếu đã cập nhật sau triển khai, trên nền 5ac2ebf. 211 frame, 1076 vùng có tương tác và 87 nhóm component. Cột đích ghi liên kết trực tiếp giữa các frame trong thiết kế. Đường dẫn API chính viết gọn sau /api. Các màn dùng chung dữ liệu có thể không gọi API mới. “Có mã” ghi nhận luồng sẵn có. “Đã thêm” gồm hai màn thành công và 27 bước dùng chung một overlay. Trạng thái này chưa xác nhận độ khớp hình ảnh. Xem TESTING.md về kết quả thực chạy.
 
-| Màn | Route | Component | API chính | Đích Figma | Trước PR |
+| Màn | Route | Component | API chính | Đích Figma | Mã trên PR |
 |---|---|---|---|---|---|
 | [001 · EcoLoop](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=1-171) | /user/001 | Auth | - | 002, U49, 003 | Có mã |
 | [002 · Sống xanh, thật dễ](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=1-219) | /user/002 | Auth | - | 001, U56, 018, 026, 004, 003 | Có mã |
@@ -18,35 +18,35 @@
 | [046 · Nhập mã khôi phục](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=1-3389) | /user/046 | Auth | /auth/recovery, /auth/reset | 006, 047 | Có mã |
 | [047 · Tạo mật khẩu mới](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=1-3423) | /user/047 | Auth | /auth/recovery, /auth/reset | 046, 003 | Có mã |
 | [U49 · Chọn vai trò của bạn](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=14-1936) | /user/U49 | Auth | /auth/recovery, /auth/reset | 001, 003, S046, A076 | Có mã |
-| [U83 · Đăng nhập thành công](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=82-2028) | /user/U83 | AuthSuccess | /session | 008 | Cần thêm |
-| [U84 · Đăng ký thành công](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=82-2522) | /user/U84 | AuthSuccess | /session | G01 | Cần thêm |
-| [G01 · Welcome](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=120-2034) | /user/008 | Spotlight | Lưu trên máy | 008, G02 | Cần thêm |
-| [G02 · Tổng quan](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=120-2162) | /user/008 | Spotlight | Lưu trên máy | G03, 008, G01 | Cần thêm |
-| [G03 · Điều hướng](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=120-2296) | /user/008 | Spotlight | Lưu trên máy | G27, 008, G02 | Cần thêm |
-| [G04 · Quét rác](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=120-2430) | /user/012 | Spotlight | Lưu trên máy | G09, 012 | Cần thêm |
-| [G05 · Đổi thưởng](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=120-2564) | /user/026 | Spotlight | Lưu trên máy | G22, 026 | Cần thêm |
-| [G06 · Cộng đồng](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=120-2698) | /user/034 | Spotlight | Lưu trên máy | 034 | Cần thêm |
-| [G07 · Cá nhân](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=120-2832) | /user/039 | Spotlight | Lưu trên máy | 039 | Cần thêm |
-| [G08 · Địa chỉ](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-2340) | /user/041 | Spotlight | Lưu trên máy | 041 | Cần thêm |
-| [G09 · Camera](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-2501) | /user/012 | Spotlight | Lưu trên máy | 012, G04 | Cần thêm |
-| [G10 · Kết quả AI](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-2603) | /user/014 | Spotlight | Lưu trên máy | 014 | Cần thêm |
-| [G11 · Phân loại](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-2707) | /user/016 | Spotlight | Lưu trên máy | 016 | Cần thêm |
-| [G12 · Thêm vật liệu](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-2856) | /user/017 | Spotlight | Lưu trên máy | 017 | Cần thêm |
-| [G13 · Giỏ rác](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-2962) | /user/048 | Spotlight | Lưu trên máy | 048 | Cần thêm |
-| [G14 · Đặt lịch](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-3083) | /user/018 | Spotlight | Lưu trên máy | G15, 018 | Cần thêm |
-| [G15 · Vị trí](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-3244) | /user/018 | Spotlight | Lưu trên máy | 018, G14 | Cần thêm |
-| [G16 · Khối lượng](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-3353) | /user/019 | Spotlight | Lưu trên máy | 019 | Cần thêm |
-| [G17 · Thời gian](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-3471) | /user/020 | Spotlight | Lưu trên máy | 020 | Cần thêm |
-| [G18 · Xác nhận](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-3588) | /user/021 | Spotlight | Lưu trên máy | 021 | Cần thêm |
-| [G19 · Theo dõi Ve Ve](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-3692) | /user/024 | Spotlight | Lưu trên máy | G20, 024 | Cần thêm |
-| [G20 · Liên hệ Ve Ve](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-3823) | /user/024 | Spotlight | Lưu trên máy | 024, G19 | Cần thêm |
-| [G21 · Đánh giá](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-3954) | /user/025 | Spotlight | Lưu trên máy | 025 | Cần thêm |
-| [G22 · Tìm ưu đãi](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-4065) | /user/026 | Spotlight | Lưu trên máy | 026, G05 | Cần thêm |
-| [G23 · Đổi điểm](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-4217) | /user/028 | Spotlight | Lưu trên máy | 028 | Cần thêm |
-| [G24 · Ví voucher](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-4312) | /user/031 | Spotlight | Lưu trên máy | 031 | Cần thêm |
-| [G25 · Mã voucher](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-4451) | /user/032 | Spotlight | Lưu trên máy | 032 | Cần thêm |
-| [G26 · Thử thách](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-4792) | /user/036 | Spotlight | Lưu trên máy | 036 | Cần thêm |
-| [G27 · Hoàn tất](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=120-2966) | /user/008 | Spotlight | Lưu trên máy | 008, G03 | Cần thêm |
+| [U83 · Đăng nhập thành công](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=82-2028) | /user/U83 | AuthSuccess | /session | 008 | Đã thêm |
+| [U84 · Đăng ký thành công](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=82-2522) | /user/U84 | AuthSuccess | /session | G01 | Đã thêm |
+| [G01 · Welcome](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=120-2034) | /user/008 | Spotlight | Lưu trên máy | 008, G02 | Đã thêm |
+| [G02 · Tổng quan](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=120-2162) | /user/008 | Spotlight | Lưu trên máy | G03, 008, G01 | Đã thêm |
+| [G03 · Điều hướng](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=120-2296) | /user/008 | Spotlight | Lưu trên máy | G27, 008, G02 | Đã thêm |
+| [G04 · Quét rác](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=120-2430) | /user/012 | Spotlight | Lưu trên máy | G09, 012 | Đã thêm |
+| [G05 · Đổi thưởng](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=120-2564) | /user/026 | Spotlight | Lưu trên máy | G22, 026 | Đã thêm |
+| [G06 · Cộng đồng](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=120-2698) | /user/034 | Spotlight | Lưu trên máy | 034 | Đã thêm |
+| [G07 · Cá nhân](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=120-2832) | /user/039 | Spotlight | Lưu trên máy | 039 | Đã thêm |
+| [G08 · Địa chỉ](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-2340) | /user/041 | Spotlight | Lưu trên máy | 041 | Đã thêm |
+| [G09 · Camera](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-2501) | /user/012 | Spotlight | Lưu trên máy | 012, G04 | Đã thêm |
+| [G10 · Kết quả AI](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-2603) | /user/014 | Spotlight | Lưu trên máy | 014 | Đã thêm |
+| [G11 · Phân loại](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-2707) | /user/016 | Spotlight | Lưu trên máy | 016 | Đã thêm |
+| [G12 · Thêm vật liệu](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-2856) | /user/017 | Spotlight | Lưu trên máy | 017 | Đã thêm |
+| [G13 · Giỏ rác](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-2962) | /user/048 | Spotlight | Lưu trên máy | 048 | Đã thêm |
+| [G14 · Đặt lịch](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-3083) | /user/018 | Spotlight | Lưu trên máy | G15, 018 | Đã thêm |
+| [G15 · Vị trí](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-3244) | /user/018 | Spotlight | Lưu trên máy | 018, G14 | Đã thêm |
+| [G16 · Khối lượng](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-3353) | /user/019 | Spotlight | Lưu trên máy | 019 | Đã thêm |
+| [G17 · Thời gian](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-3471) | /user/020 | Spotlight | Lưu trên máy | 020 | Đã thêm |
+| [G18 · Xác nhận](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-3588) | /user/021 | Spotlight | Lưu trên máy | 021 | Đã thêm |
+| [G19 · Theo dõi Ve Ve](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-3692) | /user/024 | Spotlight | Lưu trên máy | G20, 024 | Đã thêm |
+| [G20 · Liên hệ Ve Ve](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-3823) | /user/024 | Spotlight | Lưu trên máy | 024, G19 | Đã thêm |
+| [G21 · Đánh giá](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-3954) | /user/025 | Spotlight | Lưu trên máy | 025 | Đã thêm |
+| [G22 · Tìm ưu đãi](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-4065) | /user/026 | Spotlight | Lưu trên máy | 026, G05 | Đã thêm |
+| [G23 · Đổi điểm](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-4217) | /user/028 | Spotlight | Lưu trên máy | 028 | Đã thêm |
+| [G24 · Ví voucher](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-4312) | /user/031 | Spotlight | Lưu trên máy | 031 | Đã thêm |
+| [G25 · Mã voucher](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-4451) | /user/032 | Spotlight | Lưu trên máy | 032 | Đã thêm |
+| [G26 · Thử thách](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=126-4792) | /user/036 | Spotlight | Lưu trên máy | 036 | Đã thêm |
+| [G27 · Hoàn tất](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=120-2966) | /user/008 | Spotlight | Lưu trên máy | 008, G03 | Đã thêm |
 | [009 · Hôm nay bạn gom gì?](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=1-626) | /user/009 | Collections | /orders | 012, 016, 048, 018, 008, 026, 034, 039 | Có mã |
 | [011 · Lịch sử thu gom](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=1-805) | /user/011 | Collections | /orders | 008, U77, U60, U61, U62, 026, 012, 034, 039 | Có mã |
 | [012 · Quét rác thông minh](https://www.figma.com/design/c6CBlsF2CboKKPmFF6STKC?node-id=1-879) | /user/012 | Collections | /scans, /materials | G04, U56, 016, 009, 013 | Có mã |
