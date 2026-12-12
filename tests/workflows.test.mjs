@@ -124,7 +124,7 @@ test(
           Number(rows.find((i) => i.id === material.id).weight);
         await call(200, "/orders/" + job.id + "/collect", winner, "POST", {
           items: [{ material_id: material.id, weight: 4.25 }],
-          evidence: "demo-photo",
+          evidence: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
         });
         await call(
           409,

@@ -14,7 +14,21 @@
         {
           "photosPermission": "Chọn ảnh minh chứng thu gom hoặc ảnh hồ sơ."
         }
-      ]
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Chụp vật liệu và bằng chứng thu gom.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Gợi ý địa điểm thu gom khi bạn yêu cầu."
+        }
+      ],
+      "expo-font"
     ],
     "ios": {
       "supportsTablet": true,

@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {fixture} from './fixture.mjs';
+const photo='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+test('cart, partner evidence, device history and voucher use persist through restart',{timeout:120000},async t=>{
+  const {request,password,restart}=await fixture(t);
+  async function call(status,...args){
+    const r=await request(...args);
+    assert.equal(r.status,status,args[0]+' '+String(r.value.error??''));
+    return r.value;
+  }
+  const login=role=>call(200,'/auth/login',null,'POST',{email:role+'@ecoloop.demo',password});
+  const user=await login('user'),admin=await login('admin'),shipper=await login('shipper');
+  await call(403,'/scans',shipper,'POST',{photo});
+  await call(422,'/scans',user,'POST',{photo:'invalid'});
+  const partner=await call(201,'/auth/register',null,'POST',{email:'partner2@example.org',name:'Đối tác thử',phone:'0900000019',password,partner:true});
+  await call(200,'/partner-verification',partner,'PUT',{photo});
+  const doc='/admin/shippers/'+partner.id+'/document';
+  await call(403,doc,user);
+  assert.equal((await call(200,doc,admin)).photo,photo);
+  const station=(await call(200,'/stations',user))[0];
+  const sensor='/admin/stations/'+station.id+'/readings';
+  await call(403,sensor,user,'POST',{});
+  await call(201,sensor,admin,'POST',{fill_level:91,battery:84,temperature:28});
+  assert.equal((await call(200,sensor,admin))[0].fill_level,91);
+  const v=(await call(200,'/vouchers',user))[0];
+  const r=await call(201,'/vouchers/'+v.id+'/redeem',user,'POST');
+  const use='/redemptions/'+r.id+'/use';
+  await call(409,use,user,'POST',{code:'ECO-00000000'});
+  const outcomes=await Promise.all([1,2].map(()=>request(use,user,'POST',{code:r.code})));
+  assert.deepEqual(outcomes.map(r=>r.status).sort(),[200,409]);
+  const scan=await call(201,'/scans',user,'POST',{photo});
+  assert.equal(scan.provider,'mock');
+  const items=[{material_id:scan.material.id,weight:3.25}];
+  const {revision}=await call(200,'/waste-cart',user,'PUT',{revision:0,items});
+  await call(409,'/waste-cart',user,'PUT',{revision:0,items:[]});
+  await restart();
+  assert.equal((await call(200,'/scans/'+scan.id,user)).photo,photo);
+  assert.equal((await call(200,'/redemptions',user)).find(x=>x.id===r.id).status,'USED');
+  assert.equal((await call(200,'/waste-cart',user)).items[0].weight,3.25);
+  const booking={address:'Đà Nẵng',items,cartRevision:revision,scheduled_at:new Date(Date.now()+86400000).toISOString()};
+  await call(201,'/orders',user,'POST',booking);
+  await call(409,'/orders',user,'POST',booking);
+  assert.equal((await call(200,'/waste-cart',user)).items.length,0);
+});

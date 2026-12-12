@@ -1,4 +1,5 @@
-﻿import { Router } from 'express';
+﻿import {validPhoto} from './media.js';
+import { Router } from 'express';
 import { z } from 'zod';
 import { db,fail,tx } from './db.js';
 import type pg from 'pg';
@@ -13,7 +14,7 @@ async function saveItems(c:pg.PoolClient,id:number,rows:z.infer<typeof items>){
  if(!result.rowCount)fail(422,'Vật liệu không tồn tại');
  }
 }
-const orderSelect=`SELECT o.*,u.name user_name,s.name shipper_name,coalesce((select sum(weight) from order_items where order_id=o.id),0) weight,
+const orderSelect=`SELECT o.id,o.user_id,o.shipper_id,o.station_id,o.address,o.scheduled_at,o.status,o.created_at,(o.evidence IS NOT NULL) AS has_evidence,u.name user_name,s.name shipper_name,coalesce((select sum(weight) from order_items where order_id=o.id),0) weight,
  (select json_agg(json_build_object('material_id',i.material_id,'name',m.name,'weight',i.weight,'rate',i.rate)) from order_items i join materials m on m.id=i.material_id where i.order_id=o.id) items FROM orders o join users u on u.id=o.user_id left join users s on s.id=o.shipper_id`;
 workflow.get('/orders',async(req,res)=>{
  const {role,id}=req.user;
@@ -22,8 +23,14 @@ workflow.get('/orders',async(req,res)=>{
 });
 workflow.post('/orders',async(req,res)=>{
  if(req.user.role!=='user')fail(403,'Chỉ dành cho hộ gia đình');
- const input=z.object({address:z.string().trim().min(3).max(400),scheduled_at:z.coerce.date(),items}).parse(req.body);
+ const input=z.object({cartRevision:z.number().int().nonnegative().optional(),address:z.string().trim().min(3).max(400),scheduled_at:z.coerce.date().refine(date=>date.getTime()>Date.now()),items}).parse(req.body);
  const result=await tx(async c=>{
+ if(input.cartRevision!==undefined){
+   const cart=await c.query('UPDATE waste_carts SET revision=revision+1,updated_at=now() WHERE user_id=$1 AND revision=$2',[req.user.id,input.cartRevision]);
+   if(!cart.rowCount)fail(409,'Giỏ đã thay đổi hoặc đã được đặt lịch.');
+   const removed=await c.query('DELETE FROM waste_cart_items WHERE user_id=$1 RETURNING material_id,weight',[req.user.id]);
+   if(removed.rowCount!==input.items.length || !removed.rows.every(i=>input.items.some(r=>r.material_id===i.material_id&&Number(i.weight)===r.weight)))fail(409,'Hãy mở lại giỏ rác trước khi đặt.');
+ }
  const {rows:[order]}=await c.query('INSERT INTO orders(user_id,address,scheduled_at) VALUES($1,$2,$3) RETURNING *',[req.user.id,input.address,input.scheduled_at]);
  await saveItems(c,order.id,input.items);
  await c.query("INSERT INTO order_history(order_id,status,actor_id) VALUES($1,'PENDING',$2)",[order.id,req.user.id]);
@@ -32,7 +39,7 @@ workflow.post('/orders',async(req,res)=>{
 });
 const steps:Record<string,[string,string,string]>={accept:['shipper','PENDING','ACCEPTED'],reject:['shipper','PENDING','PENDING'],start:['shipper','ACCEPTED','IN_PROGRESS'],collect:['shipper','IN_PROGRESS','COLLECTED'],handover:['shipper','COLLECTED','HANDED_OVER'],verify:['admin','HANDED_OVER','COMPLETED'],cancel:['user','PENDING','CANCELLED']};
 workflow.post(['/orders/:id/:action','/admin/orders/:id/:action'],async(req,res,next)=>{
- const action=String(req.params.action),step=steps[action];if(!step)return next();
+ const action=String(req.params.action),step=steps[action];if(!Object.hasOwn(steps,action))return next();
  if(step[0]!==req.user.role)fail(403,'Không có quyền thực hiện');
  const result=await tx(async c=>{
  const id=z.coerce.number().int().positive().parse(req.params.id), actor=req.user.id;
@@ -44,7 +51,7 @@ workflow.post(['/orders/:id/:action','/admin/orders/:id/:action'],async(req,res,
  if(action==='reject'){await c.query('INSERT INTO rejections VALUES($1,$2)',[id,actor]);return {id,status:'REJECTED'}}
  await c.query('UPDATE orders SET shipper_id=$2 WHERE id=$1',[id,actor]);
  }
- if(action==='collect'){await saveItems(c,id,items.parse(req.body.items));await c.query('UPDATE orders SET evidence=$2 WHERE id=$1',[id,z.string().max(4200000).optional().parse(req.body.evidence)??null]);}
+ if(action==='collect'){await saveItems(c,id,items.parse(req.body.items));await c.query('UPDATE orders SET evidence=$2 WHERE id=$1',[id,z.string().refine(validPhoto).parse(req.body.evidence)]);}
  if(action==='handover'){
  const station=await c.query('SELECT id FROM stations WHERE $1::int IS NULL OR id=$1 ORDER BY id LIMIT 1',[req.body?.station_id??null]);if(!station.rowCount)fail(422,'Chọn điểm thu hợp lệ');
  await c.query('UPDATE orders SET station_id=$2 WHERE id=$1',[id,station.rows[0].id]);

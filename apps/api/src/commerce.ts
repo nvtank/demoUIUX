@@ -4,14 +4,22 @@ import { z } from 'zod';
 import { db,tx,fail } from './db.js';
 export const commerce=Router();
 commerce.get('/vouchers',async(req,res)=>{res.json((await db.query('SELECT * FROM vouchers WHERE active ORDER BY id')).rows)});
-commerce.get('/redemptions',async(req,res)=>{res.json((await db.query('SELECT v.name,v.brand,v.category,r.* FROM redemptions r JOIN vouchers v ON v.id=r.voucher_id WHERE r.user_id=$1 ORDER BY r.id DESC',[req.user.id])).rows)});
+commerce.get('/redemptions',async(req,res)=>{res.json((await db.query('SELECT v.name,v.brand,v.category,v.cost,r.id,r.user_id,r.voucher_id,r.code,r.created_at,r.expires_at,r.used_at,CASE WHEN r.status=\'ACTIVE\' AND r.expires_at<=now() THEN \'EXPIRED\' ELSE r.status END AS status FROM redemptions r JOIN vouchers v ON v.id=r.voucher_id WHERE r.user_id=$1 ORDER BY r.id DESC',[req.user.id])).rows)});
+commerce.post('/redemptions/:id/use',async(req,res)=>{
+ if(req.user.role!=='user')fail(403,'Chỉ dành cho hộ gia đình');
+ const id=z.coerce.number().int().positive().parse(req.params.id);
+ const code=z.string().regex(/^ECO-[0-9A-F]{8,32}$/).parse(req.body?.code);
+ const r=await db.query("UPDATE redemptions SET status='USED',used_at=now() WHERE id=$1 AND user_id=$2 AND code=$3 AND status='ACTIVE' AND expires_at>now() RETURNING *",[id,req.user.id,code]);
+ if(!r.rowCount)fail(409,'Mã không hợp lệ, đã sử dụng hoặc đã hết hạn');
+ res.json(r.rows[0]);
+});
 commerce.post('/vouchers/:id/redeem',async(req,res)=>{
  if(req.user.role!=='user')fail(403,'Chỉ dành cho hộ gia đình');
  res.status(201).json(await tx(async c=>{
  const id=req.user.id;const {rows:[v]}=await c.query('UPDATE vouchers SET stock=stock-1 WHERE id=$1 AND active AND stock>0 RETURNING *',[req.params.id]);if(!v)fail(409,'Ưu đãi đã hết hoặc ngừng phát hành');
  const debit=await c.query('UPDATE wallets SET balance=balance-$2 WHERE user_id=$1 AND balance>=$2',[id,v.cost]);if(!debit.rowCount)fail(409,'Không đủ Eco-Coins');
  await c.query('INSERT INTO wallet_transactions(user_id,amount,description) VALUES($1,$2,$3)',[id,-v.cost,v.name]);
- const redemption=(await c.query('INSERT INTO redemptions(user_id,voucher_id,code) VALUES($1,$2,$3) ON CONFLICT(user_id,voucher_id) DO NOTHING RETURNING *',[id,v.id,'ECO-'+randomUUID().slice(0,8).toUpperCase()])).rows[0];if(!redemption)fail(409,'Bạn đã đổi ưu đãi này');return redemption;
+ const redemption=(await c.query('INSERT INTO redemptions(user_id,voucher_id,code) VALUES($1,$2,$3) ON CONFLICT(user_id,voucher_id) DO NOTHING RETURNING *',[id,v.id,'ECO-'+randomUUID().replaceAll('-','').slice(0,16).toUpperCase()])).rows[0];if(!redemption)fail(409,'Bạn đã đổi ưu đãi này');return redemption;
  }));
 });
 commerce.get('/products',async(req,res)=>{
